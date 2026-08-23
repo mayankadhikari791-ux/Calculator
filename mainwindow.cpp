@@ -4,10 +4,8 @@
 double firstNum;
 bool userIsTypingSecondNumber = false;
 
-// Stores the number currently being typed
 QString currentNumber = "";
 
-// Stores what should be displayed on the calculator
 QString expression = "";
 
 MainWindow::MainWindow(QWidget *parent)
@@ -48,19 +46,12 @@ MainWindow::~MainWindow()
 {
     delete ui;
 }
-
-
-// ----------------------------------------------------
-// NUMBER BUTTONS
-// ----------------------------------------------------
-
 void MainWindow::digit_pressed()
 {
     QPushButton *button = (QPushButton*)sender();
 
     QString digit = button->text();
 
-    // If this is the first digit after pressing an operator
     if (userIsTypingSecondNumber)
     {
         currentNumber = digit;
@@ -68,7 +59,6 @@ void MainWindow::digit_pressed()
     }
     else
     {
-        // Don't add multiple zeros at the beginning
         if (currentNumber == "0")
         {
             if (digit != "0")
@@ -81,15 +71,8 @@ void MainWindow::digit_pressed()
             currentNumber += digit;
         }
     }
-
-    // Show expression + current number
     ui->label->setText(expression + currentNumber);
 }
-
-
-// ----------------------------------------------------
-// DECIMAL BUTTON
-// ----------------------------------------------------
 
 void MainWindow::on_pushButton_decimal_released()
 {
@@ -109,11 +92,6 @@ void MainWindow::on_pushButton_decimal_released()
 
     ui->label->setText(expression + currentNumber);
 }
-
-
-// ----------------------------------------------------
-// +/- AND %
-// ----------------------------------------------------
 
 void MainWindow::unary_operation_pressed()
 {
@@ -141,17 +119,8 @@ void MainWindow::unary_operation_pressed()
     ui->label->setText(expression + currentNumber);
 }
 
-
-// ----------------------------------------------------
-// CLEAR BUTTON
-// ----------------------------------------------------
-
 void MainWindow::on_pushButton_clear_released()
 {
-    // IMPORTANT:
-    // Don't use setCheckable(false)
-    // We only want to uncheck the buttons.
-
     ui->pushButton_add->setChecked(false);
     ui->pushButton_subtract->setChecked(false);
     ui->pushButton_multiply->setChecked(false);
@@ -166,11 +135,6 @@ void MainWindow::on_pushButton_clear_released()
 
     ui->label->setText("0");
 }
-
-
-// ----------------------------------------------------
-// EQUALS BUTTON
-// ----------------------------------------------------
 
 void MainWindow::on_pushButton_equals_released()
 {
@@ -220,8 +184,6 @@ void MainWindow::on_pushButton_equals_released()
     {
         return;
     }
-
-    // Display result
     currentNumber = QString::number(result, 'g', 15);
 
     expression = "";
@@ -231,45 +193,31 @@ void MainWindow::on_pushButton_equals_released()
     userIsTypingSecondNumber = false;
 }
 
-
-// ----------------------------------------------------
-// +, -, *, / BUTTONS
-// ----------------------------------------------------
-
 void MainWindow::binary_operation_pressed()
 {
     QPushButton *button = (QPushButton*)sender();
 
-    // If there is no number, don't do anything
     if (currentNumber == "")
     {
         return;
     }
 
-    // Store first number
     firstNum = currentNumber.toDouble();
 
-    // Get operator
     QString operation = button->text();
 
-    // Create expression shown on calculator
     expression = currentNumber + " " + operation + " ";
 
-    // Clear current number so next digits become second number
     currentNumber = "";
 
-    // Tell digit_pressed() that we are entering second number
     userIsTypingSecondNumber = true;
 
-    // Uncheck all other operation buttons
     ui->pushButton_add->setChecked(false);
     ui->pushButton_subtract->setChecked(false);
     ui->pushButton_multiply->setChecked(false);
     ui->pushButton_divide->setChecked(false);
 
-    // Check the button that was pressed
     button->setChecked(true);
 
-    // Show expression
     ui->label->setText(expression);
 }
